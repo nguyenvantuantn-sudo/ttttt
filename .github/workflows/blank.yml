@@ -1,0 +1,31 @@
+name: Convert jar.zip to jar
+
+on:
+  push:
+    paths:
+      - '*.jar.zip'
+      - '.github/workflows/zip-to-jar.yml'
+  workflow_dispatch:
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rename .jar.zip to .jar
+        run: |
+          mkdir -p out
+          for f in *.jar.zip; do
+            [ -f "$f" ] || continue
+            base="${f%.zip}"
+            cp "$f" "out/$base"
+            echo "Converted $f -> out/$base"
+          done
+          ls -lh out/
+
+      - name: Upload .jar artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: converted-jars
+          path: out/*.jar
